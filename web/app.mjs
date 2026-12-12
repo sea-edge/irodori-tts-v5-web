@@ -5,7 +5,6 @@ const tts = new Irodori()
 const player = $('audio')
 let output, objectURL, cached = false, stored = false, busy = false
 const threads = crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1
-$('#engine').textContent = 'CPU · ' + threads + 'スレッド'
 $('#weights').href = 'https://huggingface.co/' + MODEL.repo + '/tree/' + MODEL.revision
 
 function report(text, error = false) {
@@ -15,7 +14,8 @@ function report(text, error = false) {
 
 function drawState() {
   $('#load').hidden = $('#selectFile').hidden = tts.ready
-  $('#unload').hidden = !tts.ready
+  $('#unload').hidden = $('#engine').hidden = !tts.ready
+  $('.backend').hidden = tts.ready
   $('#forget').hidden = !cached || tts.ready
   $('#load').textContent = cached ? '保存済みモデルを開く' : 'モデルを取得'
   $('#hint').textContent = tts.ready
@@ -58,14 +58,17 @@ function load(file) {
   run(async () => {
     report('モデルの準備中…')
     const onProgress = ({ phase, percent }) => {
-      const names = { download: 'ダウンロード中', cache: '保存済みモデルを確認中', verify: 'SHA-256を検証中', load: 'モデルを読み込み中', uncached: '保存領域が使えないため、このタブでのみ実行します' }
+      const names = { download: 'ダウンロード中', cache: '保存済みモデルを確認中', verify: 'SHA-256を検証中', load: 'モデルを読み込み中', fallback: 'WebGPUを利用できないためCPUで準備中', uncached: '保存領域が使えないため、このタブでのみ実行します' }
       const bar = $('progress')
       bar.hidden = false
       if (percent === undefined) bar.removeAttribute('value')
       else bar.value = percent
       report(names[phase] + (percent === undefined ? '…' : '　' + percent + '%'))
     }
-    await tts.load({ file, threads, onProgress, cacheOnly: !file && cached })
+    const { backend } = await tts.load({
+      file, threads, backend: $('#backend').value, onProgress, cacheOnly: !file && cached
+    })
+    $('#engine').textContent = backend === 'webgpu' ? 'WebGPU' : 'CPU · ' + threads + 'スレッド'
     stored = !file && await hasCachedModel()
     report('文章を入力し、音声を生成できます。')
   })

@@ -19,7 +19,11 @@
 <p>このブラウザで日本語の音声を生成します。文章と参照音声は端末から送信されません。</p>
 </section>
 <section class="card setup">
-<div class="row"><h2>v5 Small MF <span>Q4_K</span></h2><span id="engine">WebAssembly</span></div>
+<div class="row"><h2>v5 Small MF <span>Q4_K</span></h2><span id="engine" hidden></span>
+<label class="backend">実行環境<select id="backend">
+<option value="auto">自動（WebGPU 優先）</option>
+<option value="cpu">CPU のみ</option>
+</select></label></div>
 <p id="hint">初回は Hugging Face から約1.11 GB を取得します。PCでの利用を推奨します。</p>
 <div class="buttons">
 <button id="load">モデルを取得</button>
