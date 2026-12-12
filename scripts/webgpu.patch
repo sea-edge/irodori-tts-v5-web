@@ -1,0 +1,30 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -361,5 +361,10 @@
+     foreach(file speech.mjs wav.mjs worker.mjs page.mjs index.html serve.py)
+         configure_file(wasm/${file} ${CMAKE_CURRENT_BINARY_DIR}/${file} COPYONLY)
+     endforeach()
++    if (GGML_WEBGPU)
++        set_target_properties(speech-wasm PROPERTIES OUTPUT_NAME libspeech-gpu)
++        target_link_options(speech-wasm PRIVATE
++            -sJSPI_EXPORTS=speech_model_load,speech_voice_add,speech_synthesize)
++    endif()
+     return()
+ endif()
+--- a/src/families/irodori-tts/synthesizer.cpp
++++ b/src/families/irodori-tts/synthesizer.cpp
+@@ -305,6 +305,14 @@
+     if (!has_prefix() || r.length.fixed() || !r.noise.empty()) return whole();
+     const std::vector<TextSpan> spans = sentences(r.text);
+     if (spans.size() <= 1) return whole();
++#ifdef GGML_USE_WEBGPU
++    // Short replies can be synthesized in one pass. Avoid a second set of GPU
++    // dispatches and re-decoding the first sentence as context for the next.
++    const auto characters = std::count_if(r.text.begin(), r.text.end(), [](unsigned char c) {
++        return (c & 0xc0) != 0x80;
++    });
++    if (!continues && characters <= 48 && r.length.speed == 1) return whole();
++#endif
+     // The model reads at most its tokens of the original text and the text together, which the last piece reads.
+     tokens(continues ? join_texts(r.original_text, r.text, normalizer_) : normalize_text(r.text, normalizer_), text_.max_tokens(),
+            continues ? "the original text and the text together" : "the text", continues ? "original_text" : "text");

@@ -18,6 +18,8 @@ h2{font-size:17px}
 h2 span{border-radius:6px;font:600 12px ui-monospace,monospace;background:#edefff;color:#484595;padding:4px 7px;vertical-align:2px}
 p,#status,#engine,footer,small{color:var(--dim);font-size:13px}
 p{margin-top:6px}
+.backend{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;font-weight:500}
+.backend select{margin:0;width:auto;font-size:13px;padding:7px 9px;cursor:pointer}
 .card{border:1px solid #e3e6f2;border-radius:21px;padding:24px 26px;margin-bottom:15px;background:white;box-shadow:0 9px 28px #23324d06}
 .buttons,.actions{flex-wrap:wrap;margin-top:17px}
 button,input,textarea,select,.file{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:10px;padding:10px 13px;background:var(--paper)}

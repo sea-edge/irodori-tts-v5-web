@@ -15,16 +15,22 @@ if ! git -C "$src" cat-file -e "$rev^{commit}" 2>/dev/null; then
 fi
 git -C "$src" checkout --detach "$rev"
 git -C "$src" submodule update --init --depth 1 ggml
-if ! git -C "$src" apply --reverse --check "$root/scripts/web.patch" 2>/dev/null; then
-  git -C "$src" apply "$root/scripts/web.patch"
-fi
+for patch in "$root/scripts/web.patch" "$root/scripts/webgpu.patch"; do
+  if ! git -C "$src" apply --reverse --check "$patch" 2>/dev/null; then
+    git -C "$src" apply "$patch"
+  fi
+done
 mkdir -p web/runtime
-for mode in ON OFF; do
+for mode in ON OFF gpu; do
   dir="$root/.build/wasm-$mode"
+  options=("-DSPEECH_WASM_THREADS=$mode")
+  if [[ "$mode" = gpu ]]; then
+    options=(-DSPEECH_WASM_THREADS=OFF -DGGML_WEBGPU=ON -DGGML_WEBGPU_JSPI=ON)
+  fi
   emcmake cmake -S "$src" -B "$dir" -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_FLAGS="-ffile-prefix-map=$src=speech.cpp" \
     -DCMAKE_CXX_FLAGS="-ffile-prefix-map=$src=speech.cpp" \
-    -DSPEECH_WASM_FAMILIES=irodori-tts -DSPEECH_WASM_THREADS="$mode"
+    -DSPEECH_WASM_FAMILIES=irodori-tts "${options[@]}"
   cmake --build "$dir" --target speech-wasm --parallel "${JOBS:-4}"
   cp "$dir"/libspeech*.{js,wasm} web/runtime/
 done

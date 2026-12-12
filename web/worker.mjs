@@ -1,3 +1,4 @@
+import { startBackend } from './backend.mjs'
 import { getModel } from './model.mjs'
 import { loadRuntime } from './runtime.mjs'
 
@@ -11,19 +12,25 @@ self.onmessage = async ({ data }) => {
         if (engine) throw Error('Already loaded')
         const file = await getModel(data.file, progress, data.cacheOnly)
         progress('load')
-        engine = await loadRuntime(file, { threads: data.threads })
-        postMessage({ result: { memoryBytes: engine.memoryBytes, threads: data.threads } })
+        engine = await startBackend(data, (backend, threads) => loadRuntime(file, { backend, threads }), progress)
+        postMessage({ result: { memoryBytes: engine.memoryBytes, backend: engine.backend, threads: engine.threads } })
         break
       }
       case 'reference': {
-        postMessage({ result: engine.addVoice(data.samples) })
+        postMessage({ result: await engine.addVoice(data.samples) })
         break
       }
       case 'synthesize': {
         const start = performance.now()
-        const { samples, rate } = engine.synthesize(data.options)
+        let firstAudioMs
+        const { samples, rate } = await engine.synthesize(data.options, (chunk, rate) => {
+          const elapsedMs = performance.now() - start
+          firstAudioMs ??= elapsedMs
+          // Structured cloning leaves the original PCM intact for the complete WAV.
+          if (data.stream) postMessage({ chunk, rate, elapsedMs })
+        })
         const elapsedMs = performance.now() - start
-        postMessage({ result: { samples, rate, elapsedMs, memoryBytes: engine.memoryBytes } }, [samples.buffer])
+        postMessage({ result: { samples, rate, elapsedMs, firstAudioMs, memoryBytes: engine.memoryBytes } }, [samples.buffer])
         break
       }
       default: throw Error('Unknown command')

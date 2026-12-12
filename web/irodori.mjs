@@ -21,22 +21,28 @@ export class Irodori {
   #pending
   #loaded = false
 
-  async load({ file, cacheOnly = false, threads = globalThis.crossOriginIsolated ? 4 : 1, onProgress } = {}) {
+  async load({ file, cacheOnly = false, backend = 'cpu', threads = globalThis.crossOriginIsolated ? 4 : 1, onProgress } = {}) {
     if (this.#worker) throw Error('Already started')
+    if (!['cpu', 'webgpu', 'auto'].includes(backend)) throw RangeError('Expected cpu, webgpu or auto')
     if (!Number.isInteger(threads) || threads < 1 || threads > 4) throw RangeError('Expected 1–4 threads')
-    if (threads > 1 && !globalThis.crossOriginIsolated) throw Error('Shared memory needs COOP and COEP headers')
+    if (backend !== 'webgpu' && threads > 1 && !globalThis.crossOriginIsolated) throw Error('Shared memory needs COOP and COEP headers')
     this.#worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
     this.#worker.onerror = event => this.close(new Error(event.message || 'Worker failed to start'))
     this.#worker.onmessage = ({ data }) => {
       if (data.phase) { onProgress?.(data); return }
       if (data.fatal) { this.close(new Error(data.error)); return }
       const pending = this.#pending
+      if (data.chunk) {
+        try { pending.onChunk(data) }
+        catch (error) { this.close(error) }
+        return
+      }
       this.#pending = undefined
       if (data.error) pending.reject(new Error(data.error))
       else pending.resolve(data.result)
     }
     try {
-      const info = await this.#run({ type: 'load', file, threads, cacheOnly })
+      const info = await this.#run({ type: 'load', file, threads, cacheOnly, backend })
       this.#loaded = true
       return info
     } catch (error) { this.close(); throw error }
@@ -52,15 +58,17 @@ export class Irodori {
   }
 
   async synthesize(options) {
-    return this.#run({ type: 'synthesize', options: validateOptions(options) })
+    const { onChunk } = options
+    if (onChunk !== undefined && typeof onChunk !== 'function') throw TypeError('Expected a function for onChunk')
+    return this.#run({ type: 'synthesize', options: validateOptions(options), stream: !!onChunk }, onChunk)
   }
 
-  #run(message) {
+  #run(message, onChunk) {
     if (!this.#worker || (message.type !== 'load' && !this.ready)) throw Error('Load the model first')
     if (this.#pending) throw Error('Wait for the previous operation')
     return new Promise((resolve, reject) => {
       this.#worker.postMessage(message)
-      this.#pending = { resolve, reject }
+      this.#pending = { resolve, reject, onChunk }
     })
   }
 
