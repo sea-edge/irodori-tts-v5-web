@@ -1,0 +1,14 @@
+.build/
+*.gguf
+*.flac
+*.mp3
+*.wav
+*.log
+*.env
+.env*
+.DS_Store
+node_modules/
+test-results/
+
+a.out.js
+a.out.wasm

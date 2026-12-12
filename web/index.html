@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Irodori v5 Web · 日本語音声合成</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 38 36" width="38" height="36" aria-hidden="true"><path d="M4 16v5M11 9v18M18 4v28M25 12v13M32 16v4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Irodori <span>v5 Web</span></div>
+<a href="https://github.com/sea-edge/irodori-tts-v5-web" target="_blank" rel="noopener">GitHub ↗</a></header>
+<main>
+<section class="intro">
+<div class="eyebrow">JAPANESE TEXT TO SPEECH</div>
+<h1>ことばを、声に。</h1>
+<p>このブラウザで日本語の音声を生成します。文章と参照音声は端末から送信されません。</p>
+</section>
+<section class="card setup">
+<div class="row"><h2>v5 Small MF <span>Q4_K</span></h2><span id="engine">WebAssembly</span></div>
+<p id="hint">初回は Hugging Face から約1.11 GB を取得します。PCでの利用を推奨します。</p>
+<div class="buttons">
+<button id="load">モデルを取得</button>
+<label class="outline file" id="selectFile">GGUFを開く<input id="file" type="file" accept=".gguf"></label>
+<button class="quiet" id="unload" hidden>モデルを閉じる</button>
+<button class="quiet" id="forget" hidden>保存済みモデルを削除</button>
+</div>
+</section>
+<section class="card compose">
+<div class="row"><label for="line">読み上げる文章</label><small id="length"></small></div>
+<textarea id="line" maxlength="160" rows="3" spellcheck="false">こんにちは。今日はいい天気ですね。</textarea>
+<div class="fields">
+<div><label for="voice">声</label><select id="voice"><option value="none">モデルに任せる</option><option value="new">＋ 参照音声を追加</option></select></div>
+<div><label for="style">話し方</label><input id="style" maxlength="100" value="明るく自然な口調で話す。"></div>
+</div>
+<div id="reference" hidden>
+<label for="ref">参照音声（0.5〜20秒）</label>
+<input id="ref" type="file" accept="audio/*">
+<label class="permission"><input type="checkbox" id="consent">自分の声、または使用の許可を得た音声です</label>
+</div>
+<details><summary>速度とシード</summary>
+<div class="fields"><label>速度<input id="speed" type="number" min="0.5" max="2" step="0.05" value="1"></label>
+<label>シード<input id="seed" type="number" min="0" value="42" step="1" placeholder="ランダム"></label></div></details>
+<div class="actions"><button id="speak" disabled>音声を生成</button><button class="outline" id="cancel" hidden>中止</button><div role="status" id="status">モデルを準備してください。</div></div>
+<progress hidden max="100"></progress>
+</section>
+<section class="card output" hidden>
+<div class="row"><h2>生成した音声</h2><a id="download" download="irodori-v5.wav">WAVを保存 ↓</a></div>
+<canvas height="100" width="1400" aria-hidden="true"></canvas>
+<audio controls preload="metadata"></audio>
+<div class="row"><small id="timing"></small><button id="reuse" class="quiet">この声で続ける</button></div>
+</section>
+<footer>非公式の実験版です。実在する人の声には本人の明示的な同意が必要です。なりすましや誤解を招く利用は禁止です。この実装は電子透かしを付与しません。
+<br><a href="https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF#ethical-restrictions">モデルの利用条件 ↗</a>　<a id="weights">GGUFの配布元 ↗</a></footer>
+</main></body></html>

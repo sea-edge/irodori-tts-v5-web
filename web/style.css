@@ -1,0 +1,48 @@
+*{box-sizing:border-box}
+:root{--ink:#1f2846;--dim:#56617b;--blue:#4940c7;--edge:#dae0ec;--paper:#fafbff;font:15px/1.6 system-ui,-apple-system,"Hiragino Sans",sans-serif;color:var(--ink)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 6%,#e8e6ff,transparent 45%),linear-gradient(132deg,#f2f6ff,#faf8fc)}
+header,main{width:min(760px,92%);margin:auto}
+header,.brand,.row,.actions,.buttons,.permission{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid #dce0ee}
+.brand{font-size:22px;font-weight:780;letter-spacing:-.04em;gap:6px}
+.brand span{font-weight:480}
+.brand svg,.eyebrow,a,summary{color:var(--blue)}
+a{font-size:14px;font-weight:600;text-decoration:none}
+a:hover,button.quiet:hover{text-decoration:underline}
+.intro{padding:34px 2px 23px}
+.eyebrow{font-size:11px;letter-spacing:.17em;font-weight:750}
+h1,h2,p{margin:0}
+h1{font:700 clamp(29px,5vw,44px)/1.5 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em;margin-top:3px}
+h2{font-size:17px}
+h2 span{border-radius:6px;font:600 12px ui-monospace,monospace;background:#edefff;color:#484595;padding:4px 7px;vertical-align:2px}
+p,#status,#engine,footer,small{color:var(--dim);font-size:13px}
+p{margin-top:6px}
+.card{border:1px solid #e3e6f2;border-radius:21px;padding:24px 26px;margin-bottom:15px;background:white;box-shadow:0 9px 28px #23324d06}
+.buttons,.actions{flex-wrap:wrap;margin-top:17px}
+button,input,textarea,select,.file{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:10px;padding:10px 13px;background:var(--paper)}
+button,.file{cursor:pointer;background:var(--blue);color:white;font-size:14px;font-weight:650;border:1px solid transparent;padding:10px 19px}
+button.outline,.file{color:var(--blue);background:white;border-color:#d2d5f3}
+button.quiet{background:transparent;color:var(--blue);padding:3px 0;font-size:13px}
+button:hover:not(:disabled),.file:hover{filter:brightness(.94)}
+button:disabled,.file:has(:disabled){opacity:.5;cursor:default}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within,:focus-visible{outline:3px solid #9a96ef;outline-offset:2px}
+label{font-size:14px;font-weight:620}
+textarea,select,input:not([type=checkbox]){width:100%;min-width:0;display:block;margin-top:7px;font-weight:400;font-size:15px}
+textarea{font-size:17px;line-height:1.8;resize:vertical;min-height:90px}
+.fields{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin-top:15px}
+.fields>*{min-width:0}
+details,#reference{margin-top:15px;font-size:13px}
+summary{cursor:pointer;width:fit-content}
+.permission{margin-top:10px;font-weight:400}
+.actions{border-top:1px solid #e8eaf4;padding-top:18px}
+#status{flex:1;min-width:150px;overflow-wrap:anywhere}
+#status.error{color:#ae1d40}
+progress,canvas,audio{display:block;width:100%;margin:12px 0 0;accent-color:var(--blue)}
+audio{height:40px;margin:8px 0 12px}
+footer{padding:5px 7px 30px;line-height:1.85}
+footer,footer a{font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:540px){header{padding:13px 0}.intro{padding:21px 3px}.fields{grid-template-columns:1fr}.card{padding:17px}.row,.actions,.buttons{gap:9px;flex-wrap:wrap}.actions button,.buttons button,.file{padding:9px 12px}.buttons .quiet{padding:2px}.brand{font-size:20px}}

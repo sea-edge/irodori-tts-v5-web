@@ -1,0 +1,13 @@
+{
+  "name": "irodori-tts-v5-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/unit.test.mjs",
+    "build": "bash scripts/build.sh"
+  }
+}

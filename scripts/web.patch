@@ -1,0 +1,23 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -331,7 +331,7 @@
+ if (EMSCRIPTEN)
+     if (SPEECH_WASM_THREADS)
+         set(output libspeech-threads)
+-        set(memory -sMAXIMUM_MEMORY=1GB -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency -sPTHREAD_POOL_SIZE_STRICT=2)
++        set(memory -sMAXIMUM_MEMORY=4GB -sPTHREAD_POOL_SIZE=4 -sPTHREAD_POOL_SIZE_STRICT=2)
+     else()
+         set(output libspeech)
+         set(memory -sMAXIMUM_MEMORY=4GB)
+@@ -351,9 +351,9 @@
+     set_target_properties(speech-wasm PROPERTIES OUTPUT_NAME ${output} SUFFIX .js)
+     target_link_options(speech-wasm PRIVATE
+         -sMODULARIZE -sEXPORT_ES6 -sENVIRONMENT=worker
+-        -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=1MB ${memory}
++        -sALLOW_TABLE_GROWTH -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=4MB ${memory}
+         -sEXPORTED_FUNCTIONS=${exports}
+-        -sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,UTF8ToString,stringToNewUTF8,HEAPU8,HEAP32,HEAPU32,HEAPF32,HEAPF64,HEAP64
++        -sEXPORTED_RUNTIME_METHODS=addFunction,removeFunction,FS,WORKERFS,UTF8ToString,stringToNewUTF8,HEAPU8,HEAP32,HEAPU32,HEAPF32,HEAPF64,HEAP64
+         -lworkerfs.js)
+     # The module that wraps the library, the page that tries it and the server that serves the page cross-origin
+     # isolated go beside it, as a release's archive holds them.
